@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  WORKSHOP
+  SUPPLIER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole
+  createdAt DateTime @default(now())
+}
+model VehicleModel {
+  id        String @id @default(uuid())
+  name      String @unique   // e.g. "Toyota CHR"
+
+  parts     Part[]
+}
+model Part {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+   activeStatus Int @default(1) // 1 = active, 0 = deleted
+  vehicleModelId String
+  vehicleModel   VehicleModel @relation(fields: [vehicleModelId], references: [id])
+  stocks      Stock[]
+}
+model Stock {
+  id        String   @id @default(uuid())
+  quantity  Int
+  price     Float
+  partId     String @unique
+  part      Part @relation(fields: [partId], references: [id])
+}
+
+model Invoice {
+  id        String   @id @default(uuid())
+  total     Float
+  createdAt DateTime @default(now())
+}
+
+model PurchaseOrder {
+  id        String   @id @default(uuid())
+  partName  String
+  quantity  Int
+  status    String
+  createdAt DateTime @default(now())
+}
+
+model DamageReport {
+  id        String   @id @default(uuid())
+  inputText String
+  aiResult  Json
+  createdAt DateTime @default(now())
+}
